@@ -31,7 +31,10 @@ def asp(p):
 def logo(mk,x,y,hmax=66,wmax=170): # 右上角，y 係中線，x 係右邊
     p,_,lh=C.LOGOS[mk];w=100*lh/118*asp(p);h=min(hmax,100*wmax/w);w=w*h/100;H=h*lh/118
     return f'<image href="{p}" x="{x-w}" y="{y-H/2}" width="{w}" height="{H}"/>',w
-def day(x): r=x['raw'];w=re.search(r'第\d週',r);return re.search(r'\d+月',r.split('年')[-1])[0]+(w[0] if w else '下旬' if '下旬' in r else '中旬' if '中旬' in r else '上旬' if '上旬' in r else '')
+def day(x):
+    r=x['raw'];d=re.search(r'(\d+月\d+日)',r)
+    if d: return d[1]+'起'
+    w=re.search(r'第\d週',r);return re.search(r'\d+月',r.split('年')[-1])[0]+(w[0] if w else '下旬' if '下旬' in r else '中旬' if '中旬' in r else '上旬' if '上旬' in r else '')
 def photo(k):
     a,b=PI.open(f'five/p{k:03d}.png').size;s=min(1000/a,880/b);w,h=a*s,b*s;x,y=580-w/2,540-h/2
     return box(x-18,y-18,w+36,h+36,48,'#FFF','s1')+f'<clipPath id="pf"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="32"/></clipPath><image href="five/p{k:03d}.png" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none" clip-path="url(#pf)"/>'
@@ -43,6 +46,10 @@ def words(k):
     o+=t(day(q),x,626,46,DK);g=C.TAGS.get(k)
     if g: w=W_(g,34)+48;o+=box(r-w,578,w,64,32,'#FFE04A')+t(g,r-w/2,622,34,DK,700,'middle')
     o+=t(f"全{q['kinds']}款",x,790,46,DK)
+    if getattr(C,'UNIT','日圓')=='每抽': # 一番賞：每抽價錢
+        return o+f'<text x="{r}" y="796" {FF} text-anchor="end" fill="{BR}"><tspan font-size="46" font-weight="600">每抽</tspan><tspan dx="8" font-size="118" font-weight="800">{q["price"]}</tspan><tspan dx="10" font-size="46" font-weight="600">日圓</tspan></text>'
+    if getattr(C,'UNIT','日圓')=='cm': # 景品冇價錢，改寫高度
+        return o+f'<text x="{r}" y="796" {FF} text-anchor="end" fill="{BR}"><tspan font-size="46" font-weight="600">高約</tspan><tspan dx="8" font-size="118" font-weight="800">{q["price"]}</tspan><tspan dx="10" font-size="46" font-weight="600">cm</tspan></text>'
     return o+f'<text x="{r}" y="796" {FF} text-anchor="end" fill="{BR}"><tspan font-size="118" font-weight="800">{q["price"]}</tspan><tspan dx="10" font-size="46" font-weight="600">日圓</tspan></text>'
 def moving(i,N=240): # 扭蛋花紋，好淡，慢慢飄
     q=i/N;g=lambda x,y,r,z:f'<g transform="translate({x},{y}) rotate({r:.2f}) scale({z})"><circle r="30" fill="none" stroke="#FFF" stroke-width="5"/><path d="M-30,0 A30,30 0 0 0 30,0Z" fill="#FFF"/></g>'
